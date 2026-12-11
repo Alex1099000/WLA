@@ -1,0 +1,10 @@
+mcp==1.28.1
+numpy==2.5.0
+open3d==0.19.0
+openai==2.44.0
+pillow==12.3.0
+pydantic==2.13.4
+pyvista==0.48.4
+shapely==2.1.2
+tqdm==4.68.3
+vtk==9.6.2

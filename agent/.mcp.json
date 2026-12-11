@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "layout-agent-tools": {
+      "type": "stdio",
+      "command": "bash",
+      "args": ["scripts/run_mcp_layout_server.sh"],
+      "env": {"PYTHONUNBUFFERED": "1"}
+    }
+  }
+}

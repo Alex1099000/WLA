@@ -1,0 +1,125 @@
+# Raw runtime recipe for the configured ScanNet, Structured3D, ASE, FloorNet, S3DIS, Matterport, and SpatialLM datasets.
+# Per-dataset paths and repeat factors override the legacy global values.
+dataset:
+  name: ase,structured3d,spatiallm
+  structured3d:
+    points_dir: /workspace-SR006.nfs2/datasets/structured3d/bins/points
+    train_pkl: /home/jovyan/users/koodiazhnyi/oneformer3d/data/structured3d/infos_pkl/structured3d_infos_train_layout_joint_vertical_only.pkl
+    val_pkl: /home/jovyan/users/koodiazhnyi/oneformer3d/data/structured3d/infos_pkl/structured3d_infos_val_layout_joint_vertical_only.pkl
+    repeat: 2
+    eval:
+      score_threshold: 0.36
+      dist_thresholds:
+      - 0.25
+      - 0.5
+      best_threshold: 0.5
+  ase:
+    points_dir: /home/jovyan/users/koodiazhnyi/TUN3D/data/ase/processed_right_undistort/points
+    train_pkl: /home/jovyan/users/koodiazhnyi/TUN3D/data/ase/processed_right_undistort/ase_infos_train.pkl
+    val_pkl: /home/jovyan/users/koodiazhnyi/TUN3D/data/ase/processed_right_undistort/ase_infos_val.pkl
+    repeat: 4
+    eval:
+      score_threshold: 0.41
+
+  spatiallm:
+    points_dir: /home/jovyan/datasets/layout/spatiallm/points
+    train_pkl: /home/jovyan/users/koodiazhnyi/floorplan/data/spatiallm_full_infos_train_3d.pkl
+    val_pkl: /home/jovyan/users/koodiazhnyi/floorplan/data/spatiallm_full_infos_val_3d.pkl
+    repeat: 1
+    eval:
+      score_threshold: 0.36
+voxel:
+  H: 256
+  W: 256
+  H_hires: 512
+  W_hires: 512
+  K: 16
+  max_room_scale: 18.5
+  quantile_sample_size: 100000
+  # Raw voxel tensors are normalized to [0, 1] at runtime.
+  normalize_height: true
+model:
+  angle_representation: double_angle
+  hires:
+    enabled: true
+    mid_channels: 32
+    out_channels: 16
+  backbone_channels:
+  - 32
+  - 64
+  - 128
+  - 256
+  head_mid_channels: 64
+  height_pred:
+    enabled: true
+    n_q_feats: 10
+    hidden_dim: 32
+    feat_dim: 32
+    activation: exp
+    min_height: 0.05
+    max_height: 8.0
+    quantile_source: point_cloud
+    layer_norm: false
+    clamp: false
+  norm: batch
+  norm_groups: 8
+loss:
+  lcmap:
+    type: focal
+    focal_alpha: 2.5
+    focal_pos_weight: 1.0
+    focal_neg_weight: 1.0
+    target_type: gaussian
+    gaussian_sigma_px: 0.7
+    weight: 1.0
+  lcoff:
+    type: sigmoid_l1
+    weight: 0.25
+  lleng:
+    type: sigmoid_l1
+    weight: 5.0
+  angle:
+    type: sigmoid_l1
+    weight: 1.0
+  height:
+    type: masked_l1
+    weight: 0.2
+train:
+  batch_size: 32
+  num_workers: 20
+  lr: 0.0015
+  scheduler: cosine
+  min_lr: 1.0e-06
+  weight_decay: 0.001
+  ema_decay: 0.998
+  n_epochs: 15
+  repeat: 20
+  log_freq: 50
+  lr_decay_epochs: []
+  lr_decay_factor: 0.1
+  warmup_iters: 50
+eval:
+  dist_thresholds:
+  - 0.2
+  - 0.4
+  nms_threshold: 0.25
+  score_threshold: 0.36
+  max_lines: 50
+  best_dataset: structured3d
+  best_threshold: 0.5
+augmentation:
+  enabled: true
+  rotate_range: 5.0
+  scale_range:
+  - 0.5
+  - 1.5
+  shift_range: 0.0
+  flip_x_prob: 0.5
+  flip_y_prob: 0.5
+  adaptive_rescale:
+    enabled: true
+    target_fill: 0.75
+    apply_on_val: true
+visualization:
+  num_scenes: 5
+output_dir: /home/jovyan/users/koodiazhnyi/floorplan/output_height_pred_multi_raw

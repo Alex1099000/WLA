@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.claude/settings.local.json
+data/
+runs_claude/
+runs_claude_batches/
+refine_agent/batches/
+refine_agent/artifacts/
+eval_results/
