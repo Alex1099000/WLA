@@ -9,7 +9,6 @@ import logging
 from dataclasses import replace
 from datetime import datetime
 
-import yaml
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Subset
@@ -21,7 +20,7 @@ from scripts.dataset import ScanNetFloorplanDataset
 from scripts.evaluate import IndoorLayoutEvaluator, SpatialLMEvaluator, print_results
 from scripts.visualize import render_bev
 from scripts.export_obj import write_gt_and_pred_objs, load_point_cloud
-from scripts.dataset_config import prediction_kwargs, resolve_dataset_specs
+from scripts.dataset_config import load_config, prediction_kwargs, resolve_dataset_specs
 
 
 def collate_fn(batch):
@@ -351,8 +350,7 @@ def main():
     )
     args = parser.parse_args()
 
-    with open(args.config) as handle:
-        cfg = yaml.safe_load(handle)
+    cfg = load_config(args.config)
     if args.center_scene_com:
         adaptive_cfg = cfg.setdefault("augmentation", {}).setdefault(
             "adaptive_rescale", {}

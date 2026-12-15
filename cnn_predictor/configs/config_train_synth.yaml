@@ -1,11 +1,12 @@
 # Raw runtime recipe for the configured ScanNet, Structured3D, ASE, FloorNet, S3DIS, Matterport, and SpatialLM datasets.
 # Per-dataset paths and repeat factors override the legacy global values.
+paths_relative_to_predictor: true
 dataset:
   name: ase,structured3d,spatiallm
   structured3d:
-    points_dir: /workspace-SR006.nfs2/datasets/structured3d/bins/points
-    train_pkl: /home/jovyan/users/koodiazhnyi/oneformer3d/data/structured3d/infos_pkl/structured3d_infos_train_layout_joint_vertical_only.pkl
-    val_pkl: /home/jovyan/users/koodiazhnyi/oneformer3d/data/structured3d/infos_pkl/structured3d_infos_val_layout_joint_vertical_only.pkl
+    points_dir: data/structured3d/points
+    train_pkl: data/structured3d/structured3d_infos_train_layout_joint_vertical_only.pkl
+    val_pkl: data/structured3d/structured3d_infos_val_layout_joint_vertical_only.pkl
     repeat: 2
     eval:
       score_threshold: 0.36
@@ -14,17 +15,17 @@ dataset:
       - 0.5
       best_threshold: 0.5
   ase:
-    points_dir: /home/jovyan/users/koodiazhnyi/TUN3D/data/ase/processed_right_undistort/points
-    train_pkl: /home/jovyan/users/koodiazhnyi/TUN3D/data/ase/processed_right_undistort/ase_infos_train.pkl
-    val_pkl: /home/jovyan/users/koodiazhnyi/TUN3D/data/ase/processed_right_undistort/ase_infos_val.pkl
+    points_dir: data/ase/points
+    train_pkl: data/ase/ase_infos_train.pkl
+    val_pkl: data/ase/ase_infos_val.pkl
     repeat: 4
     eval:
       score_threshold: 0.41
 
   spatiallm:
-    points_dir: /home/jovyan/datasets/layout/spatiallm/points
-    train_pkl: /home/jovyan/users/koodiazhnyi/floorplan/data/spatiallm_full_infos_train_3d.pkl
-    val_pkl: /home/jovyan/users/koodiazhnyi/floorplan/data/spatiallm_full_infos_val_3d.pkl
+    points_dir: data/spatiallm/points
+    train_pkl: data/spatiallm/spatiallm_full_infos_train_3d.pkl
+    val_pkl: data/spatiallm/spatiallm_full_infos_val_3d.pkl
     repeat: 1
     eval:
       score_threshold: 0.36
@@ -122,4 +123,4 @@ augmentation:
     apply_on_val: true
 visualization:
   num_scenes: 5
-output_dir: /home/jovyan/users/koodiazhnyi/floorplan/output_height_pred_multi_raw
+output_dir: outputs

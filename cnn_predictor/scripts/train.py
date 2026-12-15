@@ -8,7 +8,6 @@ import random
 from datetime import datetime
 
 import numpy as np
-import yaml
 import torch
 from torch.utils.data import ConcatDataset, DataLoader, Subset
 
@@ -20,7 +19,7 @@ from scripts.augmentations import FloorplanAugmentation
 from scripts.evaluate import IndoorLayoutEvaluator, SpatialLMEvaluator
 from line_detector.checkpoint import load_object_state_dict
 from scripts.visualize import render_epoch_scenes
-from scripts.dataset_config import prediction_kwargs, resolve_dataset_specs
+from scripts.dataset_config import load_config, prediction_kwargs, resolve_dataset_specs
 from scripts.training_data import build_role_dataset, sample_signature
 
 
@@ -489,8 +488,7 @@ def main():
     )
     args = parser.parse_args()
 
-    with open(args.config) as f:
-        cfg = yaml.safe_load(f)
+    cfg = load_config(args.config)
 
     configured_seed = cfg.get("train", {}).get("seed")
     seed = args.seed if args.seed is not None else configured_seed
