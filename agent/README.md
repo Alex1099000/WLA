@@ -13,7 +13,7 @@ python -m pip install -r requirements.txt
 python -m pip install huggingface_hub
 ```
 
-For agent runs, install [Claude Code](https://code.claude.com/docs/en/overview) and sign in with an account that can use the selected model. Check `claude --version` and test model access with `claude -p --model claude-opus-5 'Reply with OK.'` before starting a batch. Scoring the saved predictions only requires the Python environment.
+For the default backend, install [Claude Code](https://code.claude.com/docs/en/overview) and sign in with an account that can use the selected model. Check `claude --version` and test model access with `claude -p --model claude-opus-5 'Reply with OK.'` before starting a batch. The OpenAI backend and offline scoring only require the Python environment.
 
 ## Data preparation
 
@@ -54,7 +54,21 @@ python run_agent.py refine "$DATASET" \
 | `s3dis` | 68 | 0.42 | Evidence-based with height refinement |
 | `arkit` | 50 | 0.43 | Geometry-first |
 
-Both agents default to `claude-opus-5` with `high` reasoning effort. Use `--model`, `--effort`, or `--claude-bin` to override the defaults. Use `--scenes subset.txt` to run a subset, with one scene ID per line. Infer batches are written to `runs_claude_batches/` and WLA batches to `refine_agent/batches/`. Each batch's `state.json` records the output paths.
+Claude Code defaults to `claude-opus-5` with `high` reasoning effort. Use `--model`, `--effort`, or `--claude-bin` to override the defaults. Use `--scenes subset.txt` to run a subset, with one scene ID per line. With Claude Code, Infer batches are written to `runs_claude_batches/` and WLA batches to `refine_agent/batches/`. Each batch's `state.json` records the output paths.
+
+### OpenAI API
+
+You can also run an agent via the API. You Set `OPENAI_API_KEY` in the environment or in the ignored `agent/.env` file, then select the OpenAI backend. It defaults to `gpt-6.1-sol` with `high` reasoning effort for the layout agent. You can select another model with image input and function calling through the Responses API using `--model`.
+
+```bash
+DATASET=scannet
+python run_agent.py infer "$DATASET" --backend openai \
+  --ply-dir "data/aligned_point_clouds/$DATASET" --workers 2
+
+python run_agent.py refine "$DATASET" --backend openai \
+  --ply-dir "data/aligned_point_clouds/$DATASET" \
+  --prior "data/synth_priors/$DATASET.json" --workers 2
+```
 
 ## Eval
 

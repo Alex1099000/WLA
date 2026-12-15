@@ -34,15 +34,10 @@ DEFAULT_S3DIS_MESH_DIR = Path("s3dis_aligned_scenes")
 DEFAULT_S3DIS_GT_DIR = Path("s3dis_json_v2")
 DEFAULT_LAYOUT_PKL = Path("data/scannet_infos_val_layout.pkl")
 DEFAULT_S3DIS_LAYOUT_PKL = DEFAULT_S3DIS_GT_DIR / "s3dis_infos_layout.pkl"
-# Copied into the repo from the path the sweeps used, so the tables stop depending on another
-# user's home directory: .../koodiazhnyi/floorplan/output_height_pred_multi_raw/
-# inference_best_s3dis_s3dis_json_confidences_20260908/predictions_with_confidences.json
 DEFAULT_S3DIS_BASELINE_PREDS = Path("baselines/tun3d_s3dis_predictions_with_confidences.json")
 DEFAULT_ARKIT_MESH_DIR = Path("arkit_aligned_scenes")
 DEFAULT_ARKIT_GT_DIR = Path("arkit_json_v2")
 DEFAULT_ARKIT_LAYOUT_PKL = DEFAULT_ARKIT_GT_DIR / "arkit_infos_layout.pkl"
-# Same, from .../koodiazhnyi/TUN3D/recognition/work_dirs/tun3d_arkitscenes/
-# inference_20260922_legacy_joint_q2_scores/predictions.json
 DEFAULT_ARKIT_BASELINE_PREDS = Path("baselines/tun3d_arkit_predictions.json")
 DEFAULT_Z_Q99_JSON = Path("data/z_q99.json")
 SCENE_ID_RE = re.compile(r"(scene\d{4}_\d{2}|Area_[1-6]_[A-Za-z]+_\d+|scene_\d+)")

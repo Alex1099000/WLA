@@ -2,7 +2,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
+
+import yaml
+
+
+def load_config(path):
+    with open(path, encoding="utf-8") as handle:
+        cfg = yaml.safe_load(handle)
+    if cfg.get("paths_relative_to_predictor"):
+        root = Path(__file__).resolve().parents[1]
+        cfg["output_dir"] = str(root / cfg["output_dir"])
+        for dataset in cfg["dataset"].values():
+            if isinstance(dataset, dict):
+                for key in ("points_dir", "train_pkl", "val_pkl"):
+                    if dataset.get(key):
+                        dataset[key] = str(root / dataset[key])
+    return cfg
 
 
 @dataclass(frozen=True)

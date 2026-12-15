@@ -326,11 +326,11 @@ def token_total(tokens: dict[str, int]) -> int:
     return sum(int(tokens.get(key, 0)) for key in USAGE_TOKEN_KEYS)
 
 
-def tokens_with_total(tokens: dict[str, int], cost: float) -> dict[str, Any]:
+def tokens_with_total(tokens: dict[str, int], cost: float | None) -> dict[str, Any]:
     return {
         **{key: int(tokens.get(key, 0)) for key in USAGE_TOKEN_KEYS},
         "total_tokens": token_total(tokens),
-        "cost_usd": round(float(cost), 6),
+        "cost_usd": round(float(cost), 6) if cost is not None else None,
     }
 
 
@@ -886,7 +886,7 @@ class ClaudeBatchRunner:
                 proc = subprocess.Popen(
                     argv,
                     cwd=str(REPO_ROOT),
-                    env=claude_env(),
+                    env=claude_env(run_root=run_root),
                     stdout=subprocess.PIPE,
                     stderr=err_f,
                     text=True,
@@ -1041,7 +1041,9 @@ class ClaudeBatchRunner:
             cost_complete = cost_complete and bool(entry.get("cost_complete", True))
 
         total_tokens = token_total(main) + token_total(reviewer_tokens)
-        total_cost = round(main_cost + reviewer_cost, 6)
+        api_cost_unavailable = os.environ.get("WLA_OPENAI_BACKEND") == "1"
+        cost_complete = cost_complete and not api_cost_unavailable
+        total_cost = None if api_cost_unavailable else round(main_cost + reviewer_cost, 6)
         usage = {
             "scene_id": scene_id,
             "updated_at": now_iso(),
@@ -1051,9 +1053,9 @@ class ClaudeBatchRunner:
             # Reviewer cost is only known for runs whose reviewers logged it; older runs fall back
             # to CLI transcripts, which hold tokens but no cost.
             "cost_complete": cost_complete,
-            "main": tokens_with_total(main, main_cost),
+            "main": tokens_with_total(main, None if api_cost_unavailable else main_cost),
             "reviewers": {
-                **tokens_with_total(reviewer_tokens, reviewer_cost),
+                **tokens_with_total(reviewer_tokens, None if api_cost_unavailable else reviewer_cost),
                 "sessions": reviewer_sessions,
                 "source": "+".join(reviewer_sources) if reviewer_sources else "none",
                 "cost_complete": cost_complete,
@@ -1513,8 +1515,10 @@ def main(argv: list[str] | None = None) -> int:
                     return_to_progress = True
                     mark = "ok" if status == "success" else status.upper()
                     usage = result.get("usage") or {}
+                    cost = usage.get("total_cost_usd")
+                    cost_display = "n/a" if cost is None else f"${cost:.2f}"
                     spent = (
-                        f"  tokens={usage.get('total_tokens', 0):,}  cost=${usage.get('total_cost_usd', 0.0):.2f}"
+                        f"  tokens={usage.get('total_tokens', 0):,}  cost={cost_display}"
                         if usage
                         else ""
                     )
@@ -1569,6 +1573,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"progress: {store.progress_path}")
     if failed:
         print(f"unfinished ({len(failed)}): {', '.join(failed)}")
+        if os.environ.get("WLA_OPENAI_BACKEND") == "1":
+            print("Resume with the original run_agent.py command and --resume-failed.")
+            return 1
         resume_cmd = (
             f"python {Path(__file__).name} --dataset {args.dataset} --resume-failed {args.scenes_path} -j {args.workers}"
         )

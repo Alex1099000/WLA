@@ -6,6 +6,7 @@ __pycache__/
 data/
 runs_claude/
 runs_claude_batches/
+runs_openai_batches/
 refine_agent/batches/
 refine_agent/artifacts/
 eval_results/

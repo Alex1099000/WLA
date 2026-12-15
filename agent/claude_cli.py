@@ -80,11 +80,13 @@ def ensure_dotenv() -> None:
         load_dotenv()
 
 
-def claude_env() -> dict[str, str]:
+def claude_env(*, run_root: Path | None = None) -> dict[str, str]:
     ensure_dotenv()
     env = os.environ.copy()
     env.pop("ANTHROPIC_API_KEY", None)
     env.pop("ANTHROPIC_AUTH_TOKEN", None)
+    if run_root and env.get("WLA_OPENAI_BACKEND") == "1":
+        env["WLA_OPENAI_RUN_ROOT"] = str(run_root)
     return env
 
 

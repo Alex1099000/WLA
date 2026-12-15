@@ -7,7 +7,10 @@ wall quads, evaluated with the TUN3D layout matcher.
 
 The predictor trains on ASE, Structured3D and SpatialLM. The datasets are not
 redistributed with this release — point the `dataset.<name>` blocks of the
-config at your copies. Every dataset follows the same contract:
+config at your copies or link them under `data/<dataset>/`. In the supplied
+config, dataset paths and `output_dir` are relative to `cnn_predictor/`, even
+when the YAML is copied elsewhere. CLI paths are relative to the working
+directory. Every dataset follows the same contract:
 
 ```
 <points_dir>/
@@ -40,10 +43,12 @@ Checkpoints and logs are written to the `output_dir` configured in the YAML.
 
 ## Inference
 
+From `cnn_predictor/`, replace `<run>` with your training run directory:
+
 ```
 python scripts/inference.py \
   --config configs/config_train_synth.yaml \
-  --checkpoint /path/to/best.pth \
+  --checkpoint "outputs/<run>/best.pth" \
   --split val
 ```
 
